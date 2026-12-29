@@ -2,7 +2,7 @@ const LEVELS = [
   {
     title: "Maze 1: Turn Around the Wall",
     hint: "A wall blocks your path straight ahead—change direction to go around it.",
-    timeLimit: 60,
+    timeLimit: 40,
     solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "LEFT", "DOWN", "DOWN"],
     grid: [
       ["S", ".", ".", "#", "#"],
@@ -15,7 +15,7 @@ const LEVELS = [
   {
     title: "Maze 2: Zig-Zag Walls",
     hint: "Walls block each straight line. Change direction at every corner.",
-    timeLimit: 75,
+    timeLimit: 50,
     solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "LEFT", "DOWN", "DOWN"],
     grid: [
       ["S", ".", ".", "#", "#"],
@@ -28,7 +28,7 @@ const LEVELS = [
   {
     title: "Maze 3: Change All Directions",
     hint: "Use Right, Down, Left, and Up to navigate around the blocking walls.",
-    timeLimit: 90,
+    timeLimit: 60,
     solution: ["RIGHT", "DOWN", "DOWN", "RIGHT", "RIGHT", "UP", "UP"],
     grid: [
       ["#", "#", "#", "#", "#"],
@@ -41,7 +41,7 @@ const LEVELS = [
   {
     title: "Maze 4: Longer Route",
     hint: "A longer 6×6 route with several turns. Try to reach the star in the fewest commands!",
-    timeLimit: 120,
+    timeLimit: 80,
     solution: [
       "RIGHT", "RIGHT", "DOWN", "DOWN",
       "LEFT", "LEFT", "DOWN", "DOWN",
@@ -60,7 +60,7 @@ const LEVELS = [
   {
     title: "Maze 5: One Moving Gate",
     hint: "The gate switches between OPEN and CLOSED every step. Step through when it is OPEN!",
-    timeLimit: 120,
+    timeLimit: 80,
     gate: { r: 2, c: 2 },
     solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "DOWN", "RIGHT", "RIGHT"],
     grid: [
@@ -74,7 +74,7 @@ const LEVELS = [
   {
     title: "Maze 6: Two Moving Gates",
     hint: "Observe both gates (A and B) carefully! They move on opposite cycles—time each arrival.",
-    timeLimit: 150,
+    timeLimit: 100,
     gates: {
       A: { initialOpen: true },
       B: { initialOpen: false },
@@ -95,7 +95,7 @@ const LEVELS = [
   {
     title: "Maze 7: Narrow Passages",
     hint: "Every corridor is one tile wide with several turns. Follow the dotted path carefully!",
-    timeLimit: 180,
+    timeLimit: 120,
     solution: [
       "RIGHT", "RIGHT",
       "DOWN", "DOWN", "DOWN",
@@ -119,7 +119,7 @@ const LEVELS = [
   {
     title: "Maze 8: Alternating Zigzag",
     hint: "Every step alternates direction: Right, Down, Right, Down all the way to the star!",
-    timeLimit: 120,
+    timeLimit: 80,
     solution: [
       "RIGHT", "DOWN", "RIGHT", "DOWN",
       "RIGHT", "DOWN", "RIGHT", "DOWN",
@@ -138,7 +138,7 @@ const LEVELS = [
   {
     title: "Maze 9: Two Routes",
     hint: "Short top route (6 steps, 2 gates) OR longer bottom route (14 steps, no gates).",
-    timeLimit: 150,
+    timeLimit: 100,
     budget: 16,
     gates: {
       A: { initialOpen: false },
@@ -156,7 +156,7 @@ const LEVELS = [
   {
     title: "Maze 10: Three Moving Gates",
     hint: "Three moving gates (A, B, C) guard the center. Follow the clear outer route around them!",
-    timeLimit: 180,
+    timeLimit: 120,
     budget: 14,
     gates: {
       A: { initialOpen: true },
