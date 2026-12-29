@@ -135,6 +135,24 @@ const LEVELS = [
       ["#", "#", "#", "#", "#", "#", "G"],
     ],
   },
+  {
+    title: "Maze 9: Two Routes",
+    hint: "Short top route (6 steps, 2 gates) OR longer bottom route (14 steps, no gates).",
+    timeLimit: 150,
+    budget: 16,
+    gates: {
+      A: { initialOpen: false },
+      B: { initialOpen: false },
+    },
+    solution: ["RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT"],
+    grid: [
+      ["S", ".", "A", ".", "B", ".", "G"],
+      [".", "#", "#", "#", "#", "#", "."],
+      [".", "#", "#", "#", "#", "#", "."],
+      [".", "#", "#", "#", "#", "#", "."],
+      [".", ".", ".", ".", ".", ".", "."],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
