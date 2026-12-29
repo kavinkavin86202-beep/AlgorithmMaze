@@ -52,7 +52,7 @@ const LEVELS = [
       ["S", ".", ".", "#", "#", "#"],
       ["#", "#", ".", "#", "#", "#"],
       [".", ".", ".", "#", ".", "#"],
-      [".", "#", "#", "#", ".", "#"],
+      ["P", "#", "#", "#", ".", "#"],
       [".", ".", ".", ".", ".", "."],
       ["#", "#", "#", "#", "#", "G"],
     ],
@@ -110,7 +110,7 @@ const LEVELS = [
       ["S", ".", ".", "#", "#", "#", "#"],
       ["#", "#", ".", "#", ".", ".", "."],
       ["#", "#", ".", "#", ".", "#", "."],
-      ["#", "#", ".", ".", ".", "#", "."],
+      ["#", "#", ".", ".", "P", "#", "."],
       ["#", "#", "#", "#", "#", "#", "."],
       [".", ".", ".", ".", ".", ".", "."],
       ["G", "#", "#", "#", "#", "#", "#"],
@@ -168,7 +168,7 @@ const LEVELS = [
       "DOWN", "DOWN", "DOWN", "DOWN", "DOWN", "DOWN",
     ],
     grid: [
-      ["S", ".", ".", ".", ".", ".", "."],
+      ["S", ".", ".", ".", ".", ".", "P"],
       [".", "#", "#", "#", "#", "#", "."],
       [".", ".", "A", ".", "B", ".", "."],
       [".", "#", "#", "#", "#", "#", "."],
@@ -191,6 +191,7 @@ const state = {
   robot: { r: 0, c: 0 },
   start: { r: 0, c: 0 },
   goal: { r: 0, c: 0 },
+  checkpoint: null,
   commands: [],
   visited: new Set(),
   stepIndex: 0,
@@ -220,6 +221,7 @@ const commandCountEl = document.getElementById("command-count");
 const statusBoxEl = document.getElementById("status-box");
 const runBtn = document.getElementById("run-btn");
 const stepBtn = document.getElementById("step-btn");
+const checkpointBtn = document.getElementById("checkpoint-btn");
 const resetBtn = document.getElementById("reset-btn");
 const undoBtn = document.getElementById("undo-btn");
 const clearBtn = document.getElementById("clear-btn");
@@ -250,6 +252,8 @@ function loadLevel(index) {
 
   state.commands = [];
   state.pillStates = [];
+  state.checkpoint = null;
+  checkpointBtn.disabled = true;
   resetRobotPosition();
   updateLevelButtons();
   renderQueue();
@@ -441,6 +445,12 @@ function renderMaze(bumped = false) {
           if (state.gateWarning) cellEl.classList.add("warning");
           cellEl.textContent = `${tile}:${isOpen ? "ON" : "NO"}`;
           cellEl.setAttribute("aria-label", `Gate ${tile} ${isOpen ? "open" : "closed"}`);
+        } else if (tile === "P") {
+          const isReached = state.checkpoint && state.checkpoint.r === r && state.checkpoint.c === c;
+          cellEl.classList.add("cell-checkpoint");
+          if (isReached) cellEl.classList.add("reached");
+          cellEl.textContent = isReached ? "SAVED" : "CHK";
+          cellEl.setAttribute("aria-label", isReached ? "Checkpoint saved" : "Checkpoint tile");
         } else if (tile === "G") {
           cellEl.classList.add("cell-goal");
           cellEl.setAttribute("aria-label", "Goal star");
@@ -534,6 +544,8 @@ function clearCommands() {
   if (state.isRunning) return;
   state.commands = [];
   state.pillStates = [];
+  state.checkpoint = null;
+  checkpointBtn.disabled = true;
   resetRobotPosition();
   setStatus("Cleared all commands. Start a fresh route whenever you're ready.", "idle");
 }
@@ -588,6 +600,11 @@ function executeNextStep() {
   state.pillStates[idx] = "done";
   state.stepIndex += 1;
 
+  if (targetTile === "P") {
+    state.checkpoint = { r: nr, c: nc };
+    checkpointBtn.disabled = false;
+  }
+
   if (level.gate) {
     state.gateOpen = !state.gateOpen;
     updateGateBadge();
@@ -619,7 +636,12 @@ function executeNextStep() {
     return { done: true, success: true };
   }
 
-  setStatus(`Moved ${info.label}.`, "idle");
+  setStatus(
+    targetTile === "P"
+      ? "Checkpoint reached! Progress saved—you can now use Restart from Checkpoint."
+      : `Moved ${info.label}.`,
+    targetTile === "P" ? "success" : "idle"
+  );
   return { done: false, success: false };
 }
 
@@ -668,6 +690,16 @@ resetBtn.addEventListener("click", () => {
   if (state.isRunning) return;
   resetRobotPosition();
   setStatus("Robot moved back to the start tile.", "idle");
+});
+checkpointBtn.addEventListener("click", () => {
+  if (state.isRunning || !state.checkpoint) return;
+  state.robot = { ...state.checkpoint };
+  state.stepIndex = 0;
+  state.hitWallKey = null;
+  state.pillStates = state.commands.map(() => "");
+  renderMaze();
+  renderQueue();
+  setStatus("Restarted from your saved checkpoint! Keep going from here.", "idle");
 });
 stepBtn.addEventListener("click", () => {
   if (state.isRunning) return;

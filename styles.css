@@ -234,6 +234,21 @@ body {
   border: 2px solid #fcd34d;
 }
 
+.cell-checkpoint {
+  background: #e0e7ff;
+  border: 2px solid #818cf8;
+  color: #3730a3;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.cell-checkpoint.reached {
+  background: #bbf7d0;
+  border-color: #16a34a;
+  color: #166534;
+}
+
 .cell-gate {
   border: 2px dashed #0f766e;
   font-size: 0.72rem;
@@ -358,6 +373,7 @@ body {
 .swatch-path { background: var(--path); border: 1px solid #93c5fd; }
 .swatch-wall { background: var(--wall); }
 .swatch-gate { background: #fed7aa; border: 1px dashed #c2410c; }
+.swatch-checkpoint { background: #e0e7ff; border: 1px solid #818cf8; }
 
 .step-count {
   font-size: 0.85rem;
