@@ -365,6 +365,13 @@ body {
   font-weight: 600;
 }
 
+.step-count.budget-full {
+  color: #9a3412;
+  background: #ffedd5;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
 .dpad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

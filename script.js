@@ -407,10 +407,17 @@ function renderMaze(bumped = false) {
   }
 }
 
+function getCommandBudget(level = LEVELS[state.levelIndex]) {
+  return level.budget ?? level.solution.length + 2;
+}
+
 function renderQueue() {
   const count = state.commands.length;
-  const target = LEVELS[state.levelIndex].solution.length;
-  commandCountEl.textContent = `Commands: ${count} / Target: ${target}`;
+  const level = LEVELS[state.levelIndex];
+  const target = level.solution.length;
+  const budget = getCommandBudget(level);
+  commandCountEl.textContent = `Budget: ${count} / ${budget} (Target: ${target})`;
+  commandCountEl.classList.toggle("budget-full", count >= budget);
   commandQueueEl.innerHTML = "";
 
   if (count === 0) {
@@ -436,10 +443,22 @@ function renderQueue() {
 function addCommand(dir) {
   if (state.isRunning) return;
   if (!DIRECTIONS[dir]) return;
+  const budget = getCommandBudget();
+  if (state.commands.length >= budget) {
+    setStatus(
+      `Command budget reached (${budget}/${budget})! Undo a command or clear to plan a more efficient route.`,
+      "warn"
+    );
+    return;
+  }
   state.commands.push(dir);
   state.pillStates.push("");
   renderQueue();
-  setStatus(`Added ${DIRECTIONS[dir].label}. Keep going or press Run Commands.`, "idle");
+  const remaining = budget - state.commands.length;
+  setStatus(
+    `Added ${DIRECTIONS[dir].label}. ${remaining} ${remaining === 1 ? "command" : "commands"} left in budget.`,
+    "idle"
+  );
 }
 
 function undoCommand() {
