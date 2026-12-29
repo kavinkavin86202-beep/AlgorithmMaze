@@ -2,6 +2,7 @@ const LEVELS = [
   {
     title: "Maze 1: Turn Around the Wall",
     hint: "A wall blocks your path straight ahead—change direction to go around it.",
+    solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "LEFT", "DOWN", "DOWN"],
     grid: [
       ["S", ".", ".", "#", "#"],
       ["#", "#", ".", "#", "#"],
@@ -13,6 +14,7 @@ const LEVELS = [
   {
     title: "Maze 2: Zig-Zag Walls",
     hint: "Walls block each straight line. Change direction at every corner.",
+    solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "LEFT", "DOWN", "DOWN"],
     grid: [
       ["S", ".", ".", "#", "#"],
       ["#", "#", ".", ".", "#"],
@@ -24,6 +26,7 @@ const LEVELS = [
   {
     title: "Maze 3: Change All Directions",
     hint: "Use Right, Down, Left, and Up to navigate around the blocking walls.",
+    solution: ["RIGHT", "DOWN", "DOWN", "RIGHT", "RIGHT", "UP", "UP"],
     grid: [
       ["#", "#", "#", "#", "#"],
       ["S", ".", "#", "G", "#"],
@@ -59,6 +62,8 @@ const mazeGridEl = document.getElementById("maze-grid");
 const levelTitleEl = document.getElementById("level-title");
 const levelHintEl = document.getElementById("level-hint");
 const collisionCountEl = document.getElementById("collision-count");
+const sequenceHintEl = document.getElementById("sequence-hint");
+const useHintBtn = document.getElementById("use-hint-btn");
 const commandQueueEl = document.getElementById("command-queue");
 const commandCountEl = document.getElementById("command-count");
 const statusBoxEl = document.getElementById("status-box");
@@ -80,6 +85,7 @@ function loadLevel(index) {
 
   levelTitleEl.textContent = level.title;
   levelHintEl.textContent = level.hint;
+  sequenceHintEl.textContent = formatSequenceHint(level.solution);
 
   level.grid.forEach((row, r) => {
     row.forEach((cell, c) => {
@@ -111,6 +117,10 @@ function resetRobotPosition() {
   renderQueue();
 }
 
+function formatSequenceHint(solution) {
+  return solution.map((dir) => `${DIRECTIONS[dir].symbol} ${DIRECTIONS[dir].label}`).join("  →  ");
+}
+
 function updateCollisionBadge() {
   collisionCountEl.textContent = `Wall bumps: ${state.collisions}`;
 }
@@ -138,6 +148,7 @@ function setControlsDisabled(disabled) {
   undoBtn.disabled = disabled;
   clearBtn.disabled = disabled;
   resetBtn.disabled = disabled;
+  useHintBtn.disabled = disabled;
 }
 
 function renderMaze(bumped = false) {
@@ -353,6 +364,13 @@ stepBtn.addEventListener("click", () => {
   executeNextStep();
 });
 runBtn.addEventListener("click", runAllCommands);
+useHintBtn.addEventListener("click", () => {
+  if (state.isRunning) return;
+  const level = LEVELS[state.levelIndex];
+  state.commands = [...level.solution];
+  resetRobotPosition();
+  setStatus("Hint sequence loaded! Press Step Once or Run Commands to watch each turn.", "idle");
+});
 
 document.addEventListener("keydown", (event) => {
   if (state.isRunning) return;
