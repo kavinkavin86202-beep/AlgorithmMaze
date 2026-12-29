@@ -139,6 +139,16 @@ body {
   background: #fee2e2;
 }
 
+.badge-gate {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.badge-gate.closed {
+  color: #9a3412;
+  background: #ffedd5;
+}
+
 .hint {
   margin: 0 0 16px;
   color: var(--muted);
@@ -211,6 +221,32 @@ body {
 .cell-goal {
   background: #fef3c7;
   border: 2px solid #fcd34d;
+}
+
+.cell-gate {
+  border: 2px dashed #0f766e;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cell-gate.open {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.cell-gate.closed {
+  background: #fed7aa;
+  border-color: #c2410c;
+  color: #9a3412;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(194, 65, 12, 0.16) 6px,
+    rgba(194, 65, 12, 0.16) 12px
+  );
 }
 
 .cell.visited {
@@ -300,6 +336,7 @@ body {
 .swatch-goal { background: var(--goal); }
 .swatch-path { background: var(--path); border: 1px solid #93c5fd; }
 .swatch-wall { background: var(--wall); }
+.swatch-gate { background: #fed7aa; border: 1px dashed #c2410c; }
 
 .step-count {
   font-size: 0.85rem;

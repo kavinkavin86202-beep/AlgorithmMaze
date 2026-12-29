@@ -53,6 +53,19 @@ const LEVELS = [
       ["#", "#", "#", "#", "#", "G"],
     ],
   },
+  {
+    title: "Maze 5: One Moving Gate",
+    hint: "The gate switches between OPEN and CLOSED every step. Step through when it is OPEN!",
+    gate: { r: 2, c: 2 },
+    solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "DOWN", "RIGHT", "RIGHT"],
+    grid: [
+      ["S", ".", ".", "#", "#"],
+      ["#", "#", ".", "#", "#"],
+      ["#", "#", "D", "#", "#"],
+      ["#", "#", ".", ".", "G"],
+      ["#", "#", "#", "#", "#"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
@@ -74,12 +87,14 @@ const state = {
   pillStates: [],
   collisions: 0,
   hitWallKey: null,
+  gateOpen: true,
 };
 
 const mazeGridEl = document.getElementById("maze-grid");
 const levelTitleEl = document.getElementById("level-title");
 const levelHintEl = document.getElementById("level-hint");
 const collisionCountEl = document.getElementById("collision-count");
+const gateStatusEl = document.getElementById("gate-status");
 const sequenceHintEl = document.getElementById("sequence-hint");
 const useHintBtn = document.getElementById("use-hint-btn");
 const commandQueueEl = document.getElementById("command-queue");
@@ -129,10 +144,25 @@ function resetRobotPosition() {
   state.stepIndex = 0;
   state.collisions = 0;
   state.hitWallKey = null;
+  state.gateOpen = !LEVELS[state.levelIndex].gate;
   state.pillStates = state.commands.map(() => "");
   updateCollisionBadge();
+  updateGateBadge();
   renderMaze();
   renderQueue();
+}
+
+function updateGateBadge() {
+  const level = LEVELS[state.levelIndex];
+  if (!level.gate) {
+    gateStatusEl.hidden = true;
+    return;
+  }
+  gateStatusEl.hidden = false;
+  gateStatusEl.classList.toggle("closed", !state.gateOpen);
+  gateStatusEl.textContent = state.gateOpen
+    ? "Gate: OPEN (next: CLOSED)"
+    : "Gate: CLOSED (next: OPEN)";
 }
 
 function formatSequenceHint(solution) {
@@ -198,6 +228,10 @@ function renderMaze(bumped = false) {
         if (tile === "S") {
           cellEl.classList.add("cell-start");
           cellEl.setAttribute("aria-label", "Start tile");
+        } else if (tile === "D") {
+          cellEl.classList.add("cell-gate", state.gateOpen ? "open" : "closed");
+          cellEl.textContent = state.gateOpen ? "OPEN" : "SHUT";
+          cellEl.setAttribute("aria-label", state.gateOpen ? "Moving gate open" : "Moving gate closed");
         } else if (tile === "G") {
           cellEl.classList.add("cell-goal");
           cellEl.setAttribute("aria-label", "Goal star");
@@ -299,8 +333,9 @@ function executeNextStep() {
 
   const outOfBounds = nr < 0 || nc < 0 || nr >= level.grid.length || nc >= level.grid[0].length;
   const hitWall = outOfBounds || level.grid[nr][nc] === "#";
+  const hitClosedGate = !outOfBounds && level.grid[nr][nc] === "D" && !state.gateOpen;
 
-  if (hitWall) {
+  if (hitWall || hitClosedGate) {
     state.collisions += 1;
     state.hitWallKey = outOfBounds ? null : cellKey(nr, nc);
     state.pillStates[idx] = "error";
@@ -308,7 +343,9 @@ function executeNextStep() {
     renderMaze(true);
     renderQueue();
     setStatus(
-      `Wall collision on step ${idx + 1} (${info.label})! The robot stayed on its safe tile. Try changing direction.`,
+      hitClosedGate
+        ? `Step ${idx + 1} (${info.label}) hit the CLOSED gate! Time your moves so the gate is OPEN when you arrive.`
+        : `Wall collision on step ${idx + 1} (${info.label})! The robot stayed on its safe tile. Try changing direction.`,
       "warn"
     );
     return { done: true, success: false };
@@ -319,6 +356,11 @@ function executeNextStep() {
   state.visited.add(cellKey(nr, nc));
   state.pillStates[idx] = "done";
   state.stepIndex += 1;
+
+  if (level.gate) {
+    state.gateOpen = !state.gateOpen;
+    updateGateBadge();
+  }
 
   renderMaze();
   renderQueue();

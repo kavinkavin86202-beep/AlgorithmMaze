@@ -11,13 +11,14 @@
     <header class="header">
       <div>
         <h1>AlgorithmMaze</h1>
-        <p class="subtitle">Learn basic directional commands at your own pace. No timer. No moving gates.</p>
+        <p class="subtitle">Learn directional commands, wall collisions, sequencing, and a moving gate at your own pace.</p>
       </div>
       <div class="level-switcher" role="group" aria-label="Choose a maze">
         <button class="level-btn active" data-level="0" type="button">Maze 1</button>
         <button class="level-btn" data-level="1" type="button">Maze 2</button>
         <button class="level-btn" data-level="2" type="button">Maze 3</button>
         <button class="level-btn" data-level="3" type="button">Maze 4</button>
+        <button class="level-btn" data-level="4" type="button">Maze 5</button>
       </div>
     </header>
 
@@ -26,6 +27,7 @@
         <div class="card-header">
           <h2 id="level-title">Maze 1: Straight &amp; Right</h2>
           <div class="badges">
+            <span class="badge badge-gate" id="gate-status" hidden>Gate: OPEN</span>
             <span class="badge badge-collision" id="collision-count">Wall bumps: 0</span>
             <span class="badge" id="level-goal">Goal: Reach the star</span>
           </div>
@@ -49,6 +51,7 @@
           <span><span class="legend-swatch swatch-goal"></span> Star (Goal)</span>
           <span><span class="legend-swatch swatch-path"></span> Clear Path</span>
           <span><span class="legend-swatch swatch-wall"></span> Wall</span>
+          <span><span class="legend-swatch swatch-gate"></span> Moving Gate</span>
         </div>
       </section>
 
