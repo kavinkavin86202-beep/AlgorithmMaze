@@ -92,6 +92,30 @@ const LEVELS = [
       ["#", "#", "#", "#", "#", "#"],
     ],
   },
+  {
+    title: "Maze 7: Narrow Passages",
+    hint: "Every corridor is one tile wide with several turns. Follow the dotted path carefully!",
+    timeLimit: 180,
+    solution: [
+      "RIGHT", "RIGHT",
+      "DOWN", "DOWN", "DOWN",
+      "RIGHT", "RIGHT",
+      "UP", "UP",
+      "RIGHT", "RIGHT",
+      "DOWN", "DOWN", "DOWN", "DOWN",
+      "LEFT", "LEFT", "LEFT", "LEFT", "LEFT", "LEFT",
+      "DOWN",
+    ],
+    grid: [
+      ["S", ".", ".", "#", "#", "#", "#"],
+      ["#", "#", ".", "#", ".", ".", "."],
+      ["#", "#", ".", "#", ".", "#", "."],
+      ["#", "#", ".", ".", ".", "#", "."],
+      ["#", "#", "#", "#", "#", "#", "."],
+      [".", ".", ".", ".", ".", ".", "."],
+      ["G", "#", "#", "#", "#", "#", "#"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
