@@ -153,6 +153,30 @@ const LEVELS = [
       [".", ".", ".", ".", ".", ".", "."],
     ],
   },
+  {
+    title: "Maze 10: Three Moving Gates",
+    hint: "Three moving gates (A, B, C) guard the center. Follow the clear outer route around them!",
+    timeLimit: 180,
+    budget: 14,
+    gates: {
+      A: { initialOpen: true },
+      B: { initialOpen: false },
+      C: { initialOpen: true },
+    },
+    solution: [
+      "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT", "RIGHT",
+      "DOWN", "DOWN", "DOWN", "DOWN", "DOWN", "DOWN",
+    ],
+    grid: [
+      ["S", ".", ".", ".", ".", ".", "."],
+      [".", "#", "#", "#", "#", "#", "."],
+      [".", ".", "A", ".", "B", ".", "."],
+      [".", "#", "#", "#", "#", "#", "."],
+      [".", ".", ".", "C", ".", ".", "."],
+      [".", "#", "#", "#", "#", "#", "."],
+      [".", ".", ".", ".", ".", ".", "G"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
@@ -411,7 +435,7 @@ function renderMaze(bumped = false) {
           if (state.gateWarning) cellEl.classList.add("warning");
           cellEl.textContent = state.gateOpen ? "OPEN" : "SHUT";
           cellEl.setAttribute("aria-label", state.gateOpen ? "Moving gate open" : "Moving gate closed");
-        } else if (tile === "A" || tile === "B") {
+        } else if (tile === "A" || tile === "B" || tile === "C") {
           const isOpen = Boolean(state.gateStates[tile]);
           cellEl.classList.add("cell-gate", isOpen ? "open" : "closed");
           if (state.gateWarning) cellEl.classList.add("warning");
@@ -540,7 +564,7 @@ function executeNextStep() {
   const hitWall = outOfBounds || targetTile === "#";
   const hitClosedGate =
     (targetTile === "D" && !state.gateOpen) ||
-    ((targetTile === "A" || targetTile === "B") && !state.gateStates[targetTile]);
+    ((targetTile === "A" || targetTile === "B" || targetTile === "C") && !state.gateStates[targetTile]);
 
   if (hitWall || hitClosedGate) {
     state.collisions += 1;
