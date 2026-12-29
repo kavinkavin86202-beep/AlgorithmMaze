@@ -35,6 +35,24 @@ const LEVELS = [
       ["#", "#", "#", "#", "#"],
     ],
   },
+  {
+    title: "Maze 4: Longer Route",
+    hint: "A longer 6×6 route with several turns. Try to reach the star in the fewest commands!",
+    solution: [
+      "RIGHT", "RIGHT", "DOWN", "DOWN",
+      "LEFT", "LEFT", "DOWN", "DOWN",
+      "RIGHT", "RIGHT", "RIGHT", "RIGHT",
+      "RIGHT", "DOWN",
+    ],
+    grid: [
+      ["S", ".", ".", "#", "#", "#"],
+      ["#", "#", ".", "#", "#", "#"],
+      [".", ".", ".", "#", ".", "#"],
+      [".", "#", "#", "#", ".", "#"],
+      [".", ".", ".", ".", ".", "."],
+      ["#", "#", "#", "#", "#", "G"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
@@ -209,7 +227,8 @@ function renderMaze(bumped = false) {
 
 function renderQueue() {
   const count = state.commands.length;
-  commandCountEl.textContent = `${count} ${count === 1 ? "command" : "commands"}`;
+  const target = LEVELS[state.levelIndex].solution.length;
+  commandCountEl.textContent = `Commands: ${count} / Target: ${target}`;
   commandQueueEl.innerHTML = "";
 
   if (count === 0) {
@@ -305,7 +324,18 @@ function executeNextStep() {
   renderQueue();
 
   if (nr === state.goal.r && nc === state.goal.c) {
-    setStatus(`Great job! You reached the star in ${state.stepIndex} steps.`, "success");
+    const target = level.solution.length;
+    if (state.stepIndex <= target) {
+      setStatus(
+        `Efficient route! You reached the star in ${state.stepIndex} commands (target: ${target}).`,
+        "success"
+      );
+    } else {
+      setStatus(
+        `Goal reached in ${state.stepIndex} commands! Can you find a shorter route in ${target} commands?`,
+        "success"
+      );
+    }
     return { done: true, success: true };
   }
 
