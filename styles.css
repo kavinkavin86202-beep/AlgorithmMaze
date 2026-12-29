@@ -260,6 +260,16 @@ body {
   );
 }
 
+.cell-gate.warning {
+  box-shadow: 0 0 0 3px #f59e0b;
+  animation: gate-warn 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes gate-warn {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.05); filter: brightness(1.08); }
+}
+
 .cell.visited {
   background: #dcfce7;
   border-color: #86efac;
