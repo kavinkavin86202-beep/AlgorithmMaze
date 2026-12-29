@@ -249,6 +249,21 @@ body {
   color: #166534;
 }
 
+.cell-switch {
+  background: #fae8ff;
+  border: 2px solid #c084fc;
+  color: #6b21a8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.cell-switch.active {
+  background: #bbf7d0;
+  border-color: #16a34a;
+  color: #166534;
+}
+
 .cell-gate {
   border: 2px dashed #0f766e;
   font-size: 0.72rem;
@@ -374,6 +389,7 @@ body {
 .swatch-wall { background: var(--wall); }
 .swatch-gate { background: #fed7aa; border: 1px dashed #c2410c; }
 .swatch-checkpoint { background: #e0e7ff; border: 1px solid #818cf8; }
+.swatch-switch { background: #fae8ff; border: 1px solid #c084fc; }
 
 .step-count {
   font-size: 0.85rem;

@@ -177,6 +177,26 @@ const LEVELS = [
       [".", ".", ".", ".", ".", ".", "G"],
     ],
   },
+  {
+    title: "Maze 11: Switch & Gate",
+    hint: "Press the switch (K) first to unlock the gate (L) blocking the exit!",
+    timeLimit: 100,
+    budget: 17,
+    hasSwitch: true,
+    solution: [
+      "RIGHT", "RIGHT", "RIGHT", "RIGHT",
+      "LEFT", "LEFT", "LEFT", "LEFT",
+      "DOWN", "DOWN", "DOWN",
+      "RIGHT", "RIGHT", "RIGHT", "RIGHT",
+    ],
+    grid: [
+      ["S", ".", ".", ".", "K", "#"],
+      [".", "#", "#", "#", "#", "#"],
+      [".", "#", "#", "#", "#", "#"],
+      [".", ".", ".", "L", "G", "#"],
+      ["#", "#", "#", "#", "#", "#"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
@@ -192,6 +212,7 @@ const state = {
   start: { r: 0, c: 0 },
   goal: { r: 0, c: 0 },
   checkpoint: null,
+  switchPressed: false,
   commands: [],
   visited: new Set(),
   stepIndex: 0,
@@ -253,6 +274,7 @@ function loadLevel(index) {
   state.commands = [];
   state.pillStates = [];
   state.checkpoint = null;
+  state.switchPressed = false;
   checkpointBtn.disabled = true;
   resetRobotPosition();
   updateLevelButtons();
@@ -451,6 +473,15 @@ function renderMaze(bumped = false) {
           if (isReached) cellEl.classList.add("reached");
           cellEl.textContent = isReached ? "SAVED" : "CHK";
           cellEl.setAttribute("aria-label", isReached ? "Checkpoint saved" : "Checkpoint tile");
+        } else if (tile === "K") {
+          cellEl.classList.add("cell-switch");
+          if (state.switchPressed) cellEl.classList.add("active");
+          cellEl.textContent = state.switchPressed ? "ON" : "SW";
+          cellEl.setAttribute("aria-label", state.switchPressed ? "Switch pressed" : "Switch");
+        } else if (tile === "L") {
+          cellEl.classList.add("cell-gate", state.switchPressed ? "open" : "closed");
+          cellEl.textContent = state.switchPressed ? "OPEN" : "LOCK";
+          cellEl.setAttribute("aria-label", state.switchPressed ? "Switch gate open" : "Switch gate locked");
         } else if (tile === "G") {
           cellEl.classList.add("cell-goal");
           cellEl.setAttribute("aria-label", "Goal star");
@@ -545,6 +576,7 @@ function clearCommands() {
   state.commands = [];
   state.pillStates = [];
   state.checkpoint = null;
+  state.switchPressed = false;
   checkpointBtn.disabled = true;
   resetRobotPosition();
   setStatus("Cleared all commands. Start a fresh route whenever you're ready.", "idle");
@@ -576,6 +608,7 @@ function executeNextStep() {
   const hitWall = outOfBounds || targetTile === "#";
   const hitClosedGate =
     (targetTile === "D" && !state.gateOpen) ||
+    (targetTile === "L" && !state.switchPressed) ||
     ((targetTile === "A" || targetTile === "B" || targetTile === "C") && !state.gateStates[targetTile]);
 
   if (hitWall || hitClosedGate) {
@@ -603,6 +636,9 @@ function executeNextStep() {
   if (targetTile === "P") {
     state.checkpoint = { r: nr, c: nc };
     checkpointBtn.disabled = false;
+  }
+  if (targetTile === "K" && !state.switchPressed) {
+    state.switchPressed = true;
   }
 
   if (level.gate) {
@@ -639,8 +675,10 @@ function executeNextStep() {
   setStatus(
     targetTile === "P"
       ? "Checkpoint reached! Progress saved—you can now use Restart from Checkpoint."
-      : `Moved ${info.label}.`,
-    targetTile === "P" ? "success" : "idle"
+      : targetTile === "K"
+        ? "Switch pressed! The locked gate (L) is now OPEN—head to the star!"
+        : `Moved ${info.label}.`,
+    targetTile === "P" || targetTile === "K" ? "success" : "idle"
   );
   return { done: false, success: false };
 }
