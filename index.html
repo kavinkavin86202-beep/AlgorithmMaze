@@ -134,6 +134,24 @@
     </main>
   </div>
 
+  <div id="victory-overlay" class="victory-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="victory-card">
+      <div class="victory-icon" aria-hidden="true">★</div>
+      <h2 id="victory-title">Victory!</h2>
+      <p class="victory-subtitle">You completed the final maze using switches, checkpoints, moving gates, and timed planning.</p>
+      <div class="victory-stats">
+        <div><span>Score</span><strong id="victory-score">0</strong></div>
+        <div><span>Time Left</span><strong id="victory-time">0:00</strong></div>
+        <div><span>Commands</span><strong id="victory-commands">0</strong></div>
+        <div><span>Wall Bumps</span><strong id="victory-bumps">0</strong></div>
+      </div>
+      <div class="victory-actions">
+        <button id="replay-btn" class="primary-btn" type="button">Replay</button>
+        <button id="home-btn" class="secondary-btn" type="button">Home</button>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>

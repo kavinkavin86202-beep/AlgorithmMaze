@@ -318,6 +318,13 @@ const collisionCountEl = document.getElementById("collision-count");
 const gateStatusEl = document.getElementById("gate-status");
 const timerDisplayEl = document.getElementById("timer-display");
 const scoreDisplayEl = document.getElementById("score-display");
+const victoryOverlayEl = document.getElementById("victory-overlay");
+const victoryScoreEl = document.getElementById("victory-score");
+const victoryTimeEl = document.getElementById("victory-time");
+const victoryCommandsEl = document.getElementById("victory-commands");
+const victoryBumpsEl = document.getElementById("victory-bumps");
+const replayBtn = document.getElementById("replay-btn");
+const homeBtn = document.getElementById("home-btn");
 const sequenceHintEl = document.getElementById("sequence-hint");
 const useHintBtn = document.getElementById("use-hint-btn");
 const commandQueueEl = document.getElementById("command-queue");
@@ -779,6 +786,13 @@ function executeNextStep() {
         "success"
       );
     }
+    if (state.levelIndex === LEVELS.length - 1) {
+      victoryScoreEl.textContent = String(state.score);
+      victoryTimeEl.textContent = formatTime(state.timeLeft);
+      victoryCommandsEl.textContent = String(state.stepIndex);
+      victoryBumpsEl.textContent = String(state.collisions);
+      victoryOverlayEl.hidden = false;
+    }
     return { done: true, success: true };
   }
 
@@ -864,6 +878,14 @@ useHintBtn.addEventListener("click", () => {
   state.commands = [...level.solution];
   resetRobotPosition();
   setStatus("Hint sequence loaded! Press Step Once or Run Commands to watch each turn.", "idle");
+});
+replayBtn.addEventListener("click", () => {
+  victoryOverlayEl.hidden = true;
+  loadLevel(state.levelIndex);
+});
+homeBtn.addEventListener("click", () => {
+  victoryOverlayEl.hidden = true;
+  loadLevel(0);
 });
 
 document.addEventListener("keydown", (event) => {
