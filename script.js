@@ -71,6 +71,27 @@ const LEVELS = [
       ["#", "#", "#", "#", "#"],
     ],
   },
+  {
+    title: "Maze 6: Two Moving Gates",
+    hint: "Observe both gates (A and B) carefully! They move on opposite cycles—time each arrival.",
+    timeLimit: 150,
+    gates: {
+      A: { initialOpen: true },
+      B: { initialOpen: false },
+    },
+    solution: [
+      "RIGHT", "RIGHT", "DOWN", "DOWN",
+      "RIGHT", "DOWN", "DOWN", "RIGHT", "RIGHT",
+    ],
+    grid: [
+      ["S", ".", ".", "#", "#", "#"],
+      ["#", "#", "A", "#", "#", "#"],
+      ["#", ".", ".", ".", "#", "#"],
+      ["#", ".", "#", "B", "#", "#"],
+      ["#", ".", "#", ".", ".", "G"],
+      ["#", "#", "#", "#", "#", "#"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
@@ -93,6 +114,7 @@ const state = {
   collisions: 0,
   hitWallKey: null,
   gateOpen: true,
+  gateStates: {},
   timeLeft: 60,
   timerId: null,
   timeExpired: false,
@@ -154,6 +176,13 @@ function resetRobotPosition() {
   state.collisions = 0;
   state.hitWallKey = null;
   state.gateOpen = !LEVELS[state.levelIndex].gate;
+  state.gateStates = {};
+  const level = LEVELS[state.levelIndex];
+  if (level.gates) {
+    Object.entries(level.gates).forEach(([key, cfg]) => {
+      state.gateStates[key] = cfg.initialOpen;
+    });
+  }
   state.timeExpired = false;
   state.pillStates = state.commands.map(() => "");
   startTimer();
@@ -199,6 +228,17 @@ function startTimer() {
 
 function updateGateBadge() {
   const level = LEVELS[state.levelIndex];
+  if (level.gates) {
+    gateStatusEl.hidden = false;
+    const parts = Object.keys(level.gates).map((k) => {
+      const open = state.gateStates[k];
+      return `${k}: ${open ? "OPEN" : "SHUT"}`;
+    });
+    const anyClosed = Object.values(state.gateStates).some((open) => !open);
+    gateStatusEl.classList.toggle("closed", anyClosed);
+    gateStatusEl.textContent = `Gates (${parts.join(" | ")})`;
+    return;
+  }
   if (!level.gate) {
     gateStatusEl.hidden = true;
     return;
@@ -277,6 +317,11 @@ function renderMaze(bumped = false) {
           cellEl.classList.add("cell-gate", state.gateOpen ? "open" : "closed");
           cellEl.textContent = state.gateOpen ? "OPEN" : "SHUT";
           cellEl.setAttribute("aria-label", state.gateOpen ? "Moving gate open" : "Moving gate closed");
+        } else if (tile === "A" || tile === "B") {
+          const isOpen = Boolean(state.gateStates[tile]);
+          cellEl.classList.add("cell-gate", isOpen ? "open" : "closed");
+          cellEl.textContent = `${tile}:${isOpen ? "ON" : "NO"}`;
+          cellEl.setAttribute("aria-label", `Gate ${tile} ${isOpen ? "open" : "closed"}`);
         } else if (tile === "G") {
           cellEl.classList.add("cell-goal");
           cellEl.setAttribute("aria-label", "Goal star");
@@ -377,8 +422,11 @@ function executeNextStep() {
   renderQueue();
 
   const outOfBounds = nr < 0 || nc < 0 || nr >= level.grid.length || nc >= level.grid[0].length;
-  const hitWall = outOfBounds || level.grid[nr][nc] === "#";
-  const hitClosedGate = !outOfBounds && level.grid[nr][nc] === "D" && !state.gateOpen;
+  const targetTile = outOfBounds ? null : level.grid[nr][nc];
+  const hitWall = outOfBounds || targetTile === "#";
+  const hitClosedGate =
+    (targetTile === "D" && !state.gateOpen) ||
+    ((targetTile === "A" || targetTile === "B") && !state.gateStates[targetTile]);
 
   if (hitWall || hitClosedGate) {
     state.collisions += 1;
@@ -404,6 +452,12 @@ function executeNextStep() {
 
   if (level.gate) {
     state.gateOpen = !state.gateOpen;
+    updateGateBadge();
+  }
+  if (level.gates) {
+    Object.keys(level.gates).forEach((k) => {
+      state.gateStates[k] = !state.gateStates[k];
+    });
     updateGateBadge();
   }
 
