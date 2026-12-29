@@ -116,6 +116,25 @@ const LEVELS = [
       ["G", "#", "#", "#", "#", "#", "#"],
     ],
   },
+  {
+    title: "Maze 8: Alternating Zigzag",
+    hint: "Every step alternates direction: Right, Down, Right, Down all the way to the star!",
+    timeLimit: 120,
+    solution: [
+      "RIGHT", "DOWN", "RIGHT", "DOWN",
+      "RIGHT", "DOWN", "RIGHT", "DOWN",
+      "RIGHT", "DOWN", "RIGHT", "DOWN",
+    ],
+    grid: [
+      ["S", ".", "#", "#", "#", "#", "#"],
+      ["#", ".", ".", "#", "#", "#", "#"],
+      ["#", "#", ".", ".", "#", "#", "#"],
+      ["#", "#", "#", ".", ".", "#", "#"],
+      ["#", "#", "#", "#", ".", ".", "#"],
+      ["#", "#", "#", "#", "#", ".", "."],
+      ["#", "#", "#", "#", "#", "#", "G"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
