@@ -1,614 +1,110 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f6f0">
-  <title>Maze Moves — Direction Practice</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #20332e;
-      --muted: #64736d;
-      --paper: #f8f6f0;
-      --card: #fffefa;
-      --green: #2b7059;
-      --green-dark: #205944;
-      --green-soft: #dcece3;
-      --gold: #f2d47c;
-      --gold-soft: #fbf0c9;
-      --wall: #344a43;
-      --line: #e8e5da;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse at 10% 5%, rgba(231, 221, 185, .3), transparent 34rem),
-        var(--paper);
-      color: var(--ink);
-      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
-    }
-
-    button { font: inherit; }
-
-    .page {
-      width: min(1050px, 100%);
-      margin: 0 auto;
-      padding: 34px 24px 48px;
-    }
-
-    .topline {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 30px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: .02em;
-    }
-
-    .brand-mark {
-      display: grid;
-      width: 36px;
-      height: 36px;
-      place-items: center;
-      border-radius: 12px;
-      background: var(--green);
-      color: white;
-      font-size: 20px;
-    }
-
-    .level {
-      padding: 8px 13px;
-      border: 1px solid #e6dfc9;
-      border-radius: 999px;
-      background: #fffdf6;
-      color: #806b2b;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .08em;
-    }
-
-    .intro {
-      max-width: 700px;
-      margin: 0 auto 28px;
-      text-align: center;
-    }
-
-    .eyebrow {
-      margin: 0 0 9px;
-      color: var(--green);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(32px, 5vw, 48px);
-      letter-spacing: -.045em;
-      line-height: 1.08;
-    }
-
-    .intro-copy {
-      margin: 13px auto 0;
-      color: var(--muted);
-      font-size: 16px;
-      line-height: 1.55;
-    }
-
-    .game-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
-      align-items: start;
-      gap: 22px;
-    }
-
-    .panel {
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: var(--card);
-      box-shadow: 0 12px 35px rgba(48, 57, 48, .06);
-    }
-
-    .maze-panel { padding: 22px; }
-
-    .panel-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .panel-heading h2 {
-      margin: 0;
-      font-size: 17px;
-    }
-
-    .step-count {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .maze {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: clamp(4px, 1vw, 8px);
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: clamp(8px, 2vw, 14px);
-      border-radius: 17px;
-      background: #e9eee7;
-    }
-
-    .cell {
-      display: grid;
-      aspect-ratio: 1;
-      place-items: center;
-      border-radius: 8px;
-      background: var(--wall);
-    }
-
-    .cell.path { background: var(--gold-soft); }
-    .cell.start { background: var(--green-soft); }
-    .cell.goal { background: #d7eddf; }
-
-    .cell.current {
-      outline: 3px solid var(--green);
-      outline-offset: -3px;
-    }
-
-    .cell-content {
-      display: grid;
-      width: 100%;
-      height: 100%;
-      place-items: center;
-      color: var(--ink);
-      font-size: clamp(12px, 2.8vw, 20px);
-      font-weight: 900;
-    }
-
-    .player {
-      display: grid;
-      width: 69%;
-      height: 69%;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--green);
-      color: #fff;
-      font-size: clamp(10px, 2vw, 15px);
-      box-shadow: 0 2px 6px rgba(32, 89, 68, .25);
-    }
-
-    .maze-legend {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin: 16px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 650;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 4px;
-      background: var(--gold-soft);
-    }
-
-    .legend-swatch.wall { background: var(--wall); }
-    .legend-swatch.player-swatch { border-radius: 50%; background: var(--green); }
-
-    .lesson-panel { padding: 24px; }
-
-    .lesson-panel h2 {
-      margin: 0 0 7px;
-      font-size: 20px;
-    }
-
-    .lesson-copy {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.55;
-    }
-
-    .route-card {
-      margin-top: 20px;
-      padding: 15px;
-      border: 1px solid #eee4c6;
-      border-radius: 15px;
-      background: #fffaf0;
-    }
-
-    .route-label {
-      display: block;
-      margin-bottom: 10px;
-      color: #836d2d;
-      font-size: 11px;
-      font-weight: 850;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-
-    .route {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .route-step {
-      padding: 7px 9px;
-      border-radius: 9px;
-      background: #f4edda;
-      color: #564b2d;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .route-arrow {
-      color: #a8945b;
-      font-size: 13px;
-    }
-
-    .next-move {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 68px;
-      margin: 16px 0;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: #eef5ef;
-    }
-
-    .next-icon {
-      display: grid;
-      width: 42px;
-      height: 42px;
-      flex: 0 0 auto;
-      place-items: center;
-      border-radius: 12px;
-      background: white;
-      color: var(--green);
-      font-size: 23px;
-      font-weight: 900;
-    }
-
-    .next-label {
-      display: block;
-      margin-bottom: 3px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 750;
-      letter-spacing: .07em;
-      text-transform: uppercase;
-    }
-
-    .next-text { font-size: 16px; font-weight: 850; }
-
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-areas:
-        ". up ."
-        "left down right";
-      gap: 8px;
-      max-width: 230px;
-      margin: 0 auto;
-    }
-
-    .direction-button {
-      display: flex;
-      min-height: 58px;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border: 1px solid #dfe7df;
-      border-radius: 13px;
-      background: white;
-      color: var(--ink);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 800;
-      transition: transform .12s ease, border-color .12s ease, background .12s ease;
-      touch-action: manipulation;
-    }
-
-    .direction-button:hover {
-      transform: translateY(-2px);
-      border-color: #9dc2ad;
-      background: #f5faf5;
-    }
-
-    .direction-button:active { transform: translateY(0); }
-    .direction-button:focus-visible, .reset:focus-visible { outline: 3px solid #9dc2ad; outline-offset: 3px; }
-    .direction-button .arrow { color: var(--green); font-size: 18px; }
-    [data-direction="up"] { grid-area: up; }
-    [data-direction="left"] { grid-area: left; }
-    [data-direction="down"] { grid-area: down; }
-    [data-direction="right"] { grid-area: right; }
-
-    .status {
-      min-height: 38px;
-      margin: 14px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.45;
-      text-align: center;
-    }
-
-    .reset {
-      display: block;
-      margin: 4px auto 0;
-      padding: 8px 12px;
-      border: 0;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--green-dark);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .reset:hover { background: #eef5ef; }
-
-    .hint {
-      margin: 18px 0 0;
-      color: #7a8580;
-      font-size: 12px;
-      text-align: center;
-    }
-
-    @media (max-width: 740px) {
-      .page { padding: 22px 15px 34px; }
-      .topline { margin-bottom: 24px; }
-      .game-layout { grid-template-columns: 1fr; gap: 15px; }
-      .maze-panel { padding: 17px; }
-      .lesson-panel { padding: 20px; }
-      .maze { max-width: 440px; }
-    }
-
-    @media (max-width: 380px) {
-      .level { font-size: 10px; }
-      .maze { gap: 4px; padding: 8px; }
-      .direction-button { min-height: 53px; gap: 4px; font-size: 12px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlgorithmMaze — Learn Basic Directional Commands</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="page">
-    <header class="topline">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span> Little Logic Lab</div>
-      <span class="level">LEVEL 1 · DIRECTIONS</span>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>AlgorithmMaze</h1>
+        <p class="subtitle">Learn basic directional commands at your own pace. No timer. No moving gates.</p>
+      </div>
+      <div class="level-switcher" role="group" aria-label="Choose a maze">
+        <button class="level-btn active" data-level="0" type="button">Maze 1</button>
+        <button class="level-btn" data-level="1" type="button">Maze 2</button>
+        <button class="level-btn" data-level="2" type="button">Maze 3</button>
+      </div>
     </header>
 
-    <section class="intro" aria-labelledby="page-title">
-      <p class="eyebrow">A tiny maze lesson</p>
-      <h1 id="page-title">Which way should we go?</h1>
-      <p class="intro-copy">Practice giving simple directions. Follow the golden path from start to finish, one move at a time.</p>
-    </section>
-
-    <div class="game-layout">
-      <section class="panel maze-panel" aria-labelledby="maze-title">
-        <div class="panel-heading">
-          <h2 id="maze-title">The garden maze</h2>
-          <span class="step-count" id="step-count">Step 1 of 9</span>
+    <main class="main-grid">
+      <section class="card maze-card" aria-label="Maze board">
+        <div class="card-header">
+          <h2 id="level-title">Maze 1: Straight &amp; Right</h2>
+          <span class="badge" id="level-goal">Goal: Reach the star</span>
         </div>
-        <div class="maze" id="maze" role="grid" aria-label="Maze. Start at the green circle and reach the flag by following the golden path."></div>
-        <div class="maze-legend" aria-label="Maze key">
-          <span class="legend-item"><span class="legend-swatch player-swatch"></span>You</span>
-          <span class="legend-item"><span class="legend-swatch"></span>Open path</span>
-          <span class="legend-item"><span class="legend-swatch wall"></span>Wall</span>
+        <p class="hint" id="level-hint">Follow the dotted path using UP, DOWN, LEFT, and RIGHT.</p>
+
+        <div class="maze-wrapper">
+          <div id="maze-grid" class="maze-grid" role="grid" aria-label="Simple maze grid"></div>
+        </div>
+
+        <div class="legend" aria-label="Map legend">
+          <span><span class="legend-swatch swatch-start"></span> Robot (Start)</span>
+          <span><span class="legend-swatch swatch-goal"></span> Star (Goal)</span>
+          <span><span class="legend-swatch swatch-path"></span> Clear Path</span>
+          <span><span class="legend-swatch swatch-wall"></span> Wall</span>
         </div>
       </section>
 
-      <section class="panel lesson-panel" aria-labelledby="lesson-title">
-        <h2 id="lesson-title">Learn the directions</h2>
-        <p class="lesson-copy">Choose <strong>up, down, left,</strong> or <strong>right</strong> to move one square. Tap a direction or use the arrow keys on your keyboard.</p>
+      <section class="card controls-card" aria-label="Directional command controls">
+        <div class="card-header">
+          <h2>Build Your Commands</h2>
+          <span class="step-count" id="command-count">0 commands</span>
+        </div>
 
-        <div class="route-card">
-          <span class="route-label">The clear route</span>
-          <div class="route" aria-label="Right three, down two, right two, down two">
-            <span class="route-step">Right × 3</span><span class="route-arrow" aria-hidden="true">→</span>
-            <span class="route-step">Down × 2</span><span class="route-arrow" aria-hidden="true">→</span>
-            <span class="route-step">Right × 2</span><span class="route-arrow" aria-hidden="true">→</span>
-            <span class="route-step">Down × 2</span>
+        <div class="dpad" role="group" aria-label="Directional commands">
+          <div class="dpad-spacer"></div>
+          <button class="cmd-btn" data-dir="UP" type="button" title="Move Up (Arrow Up)">
+            <span class="arrow" aria-hidden="true">↑</span>
+            <span class="label">Up</span>
+          </button>
+          <div class="dpad-spacer"></div>
+
+          <button class="cmd-btn" data-dir="LEFT" type="button" title="Move Left (Arrow Left)">
+            <span class="arrow" aria-hidden="true">←</span>
+            <span class="label">Left</span>
+          </button>
+          <button class="cmd-btn" data-dir="DOWN" type="button" title="Move Down (Arrow Down)">
+            <span class="arrow" aria-hidden="true">↓</span>
+            <span class="label">Down</span>
+          </button>
+          <button class="cmd-btn" data-dir="RIGHT" type="button" title="Move Right (Arrow Right)">
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="label">Right</span>
+          </button>
+        </div>
+
+        <div class="queue-section">
+          <div class="queue-header">
+            <h3>Command List</h3>
+            <div class="queue-actions">
+              <button id="undo-btn" class="text-btn" type="button">Undo</button>
+              <button id="clear-btn" class="text-btn" type="button">Clear</button>
+            </div>
           </div>
+          <ol id="command-queue" class="command-queue" aria-live="polite">
+            <li class="empty-msg">Click the arrows above (or press arrow keys) to add commands.</li>
+          </ol>
         </div>
 
-        <div class="next-move" aria-live="polite">
-          <span class="next-icon" id="next-icon" aria-hidden="true">→</span>
-          <span><span class="next-label">Your next move</span><span class="next-text" id="next-text">Move right</span></span>
+        <div class="run-controls">
+          <button id="run-btn" class="primary-btn" type="button">Run Commands</button>
+          <button id="step-btn" class="secondary-btn" type="button">Step Once</button>
+          <button id="reset-btn" class="secondary-btn" type="button">Reset Robot</button>
         </div>
 
-        <div class="controls" aria-label="Direction controls">
-          <button class="direction-button" type="button" data-direction="up" aria-label="Move up"><span class="arrow" aria-hidden="true">↑</span><span>Up</span></button>
-          <button class="direction-button" type="button" data-direction="left" aria-label="Move left"><span class="arrow" aria-hidden="true">←</span><span>Left</span></button>
-          <button class="direction-button" type="button" data-direction="down" aria-label="Move down"><span class="arrow" aria-hidden="true">↓</span><span>Down</span></button>
-          <button class="direction-button" type="button" data-direction="right" aria-label="Move right"><span class="arrow" aria-hidden="true">→</span><span>Right</span></button>
+        <div id="status-box" class="status-box status-idle" role="status" aria-live="polite">
+          Add commands to guide the robot from the blue tile to the gold star.
         </div>
 
-        <p class="status" id="status" aria-live="polite">Start at the green circle. The golden squares show your route.</p>
-        <button class="reset" id="reset" type="button">Start over</button>
-        <p class="hint">No rush — take your time and explore the directions.</p>
+        <details class="quick-guide">
+          <summary>How do directional commands work?</summary>
+          <ul>
+            <li><strong>Up (↑):</strong> Move 1 tile higher.</li>
+            <li><strong>Down (↓):</strong> Move 1 tile lower.</li>
+            <li><strong>Left (←):</strong> Move 1 tile to the left.</li>
+            <li><strong>Right (→):</strong> Move 1 tile to the right.</li>
+          </ul>
+          <p>Commands run in order from first to last. If you hit a wall, nothing bad happens—just undo or adjust your list and try again.</p>
+        </details>
       </section>
-    </div>
-  </main>
+    </main>
+  </div>
 
-  <script>
-    (function () {
-      "use strict";
-
-      const route = [
-        [0, 0], [0, 1], [0, 2], [0, 3],
-        [1, 3], [2, 3], [2, 4], [2, 5],
-        [3, 5], [4, 5]
-      ];
-      const directionData = {
-        up: { row: -1, col: 0, label: "up", icon: "↑" },
-        down: { row: 1, col: 0, label: "down", icon: "↓" },
-        left: { row: 0, col: -1, label: "left", icon: "←" },
-        right: { row: 0, col: 1, label: "right", icon: "→" }
-      };
-      const maze = document.getElementById("maze");
-      const stepCount = document.getElementById("step-count");
-      const nextIcon = document.getElementById("next-icon");
-      const nextText = document.getElementById("next-text");
-      const status = document.getElementById("status");
-      let position = 0;
-
-      function routeIndexAt(row, col) {
-        return route.findIndex(function (cell) {
-          return cell[0] === row && cell[1] === col;
-        });
-      }
-
-      function renderMaze() {
-        maze.replaceChildren();
-        const current = route[position];
-
-        for (let row = 0; row < 7; row += 1) {
-          for (let col = 0; col < 7; col += 1) {
-            const cell = document.createElement("div");
-            const pathIndex = routeIndexAt(row, col);
-            cell.className = "cell";
-            cell.setAttribute("role", "gridcell");
-
-            if (pathIndex !== -1) {
-              cell.classList.add("path");
-              if (pathIndex === 0) cell.classList.add("start");
-              if (pathIndex === route.length - 1) cell.classList.add("goal");
-              if (current[0] === row && current[1] === col) cell.classList.add("current");
-              cell.setAttribute("aria-label", pathIndex === 0 ? "Start" : pathIndex === route.length - 1 ? "Finish" : "Open path");
-            } else {
-              cell.setAttribute("aria-label", "Wall");
-            }
-
-            const content = document.createElement("span");
-            content.className = "cell-content";
-            if (pathIndex === position) {
-              const player = document.createElement("span");
-              player.className = "player";
-              player.textContent = "●";
-              player.setAttribute("aria-label", "You are here");
-              content.appendChild(player);
-            } else if (pathIndex === route.length - 1) {
-              content.textContent = "⚑";
-              content.setAttribute("aria-label", "Finish");
-            } else if (pathIndex === 0) {
-              content.textContent = "S";
-              content.setAttribute("aria-label", "Start");
-            }
-            cell.appendChild(content);
-            maze.appendChild(cell);
-          }
-        }
-
-        updateGuidance();
-      }
-
-      function expectedDirection() {
-        if (position >= route.length - 1) return null;
-        const here = route[position];
-        const next = route[position + 1];
-        if (next[0] > here[0]) return "down";
-        if (next[0] < here[0]) return "up";
-        if (next[1] > here[1]) return "right";
-        return "left";
-      }
-
-      function updateGuidance() {
-        const direction = expectedDirection();
-        if (direction === null) {
-          stepCount.textContent = "Route complete!";
-          nextIcon.textContent = "✓";
-          nextText.textContent = "You made it!";
-          return;
-        }
-        stepCount.textContent = "Step " + (position + 1) + " of " + (route.length - 1);
-        nextIcon.textContent = directionData[direction].icon;
-        nextText.textContent = "Move " + directionData[direction].label;
-      }
-
-      function move(direction) {
-        if (position >= route.length - 1) return;
-        const delta = directionData[direction];
-        const here = route[position];
-        const nextIndex = routeIndexAt(here[0] + delta.row, here[1] + delta.col);
-
-        if (nextIndex === -1) {
-          status.textContent = "That square is a wall. Look for the next golden square.";
-          return;
-        }
-
-        position = nextIndex;
-        renderMaze();
-
-        if (position === route.length - 1) {
-          status.textContent = "You reached the flag! Great job following the directions.";
-        } else {
-          status.textContent = "Nice move. Keep following the golden path.";
-        }
-      }
-
-      document.querySelectorAll(".direction-button").forEach(function (button) {
-        button.addEventListener("click", function () {
-          move(button.dataset.direction);
-        });
-      });
-
-      document.addEventListener("keydown", function (event) {
-        const keyDirections = {
-          ArrowUp: "up",
-          ArrowDown: "down",
-          ArrowLeft: "left",
-          ArrowRight: "right"
-        };
-        const direction = keyDirections[event.key];
-        if (direction) {
-          event.preventDefault();
-          move(direction);
-        }
-      });
-
-      document.getElementById("reset").addEventListener("click", function () {
-        position = 0;
-        renderMaze();
-        status.textContent = "Start at the green circle. The golden squares show your route.";
-      });
-
-      renderMaze();
-    }());
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>

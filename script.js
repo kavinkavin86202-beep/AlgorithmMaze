@@ -1,0 +1,359 @@
+const LEVELS = [
+  {
+    title: "Maze 1: Straight & Right",
+    hint: "Follow the dotted path: go Right, then Down to reach the star.",
+    grid: [
+      ["S", ".", ".", "#", "#"],
+      ["#", "#", ".", "#", "#"],
+      ["#", "#", ".", "#", "#"],
+      ["#", "#", ".", "#", "#"],
+      ["#", "#", "G", "#", "#"],
+    ],
+  },
+  {
+    title: "Maze 2: Easy Turns",
+    hint: "A clear winding route using Right, Down, and Left.",
+    grid: [
+      ["S", ".", ".", ".", "#"],
+      ["#", "#", "#", ".", "#"],
+      ["#", ".", ".", ".", "#"],
+      ["#", ".", "#", "#", "#"],
+      ["#", "G", "#", "#", "#"],
+    ],
+  },
+  {
+    title: "Maze 3: Full Directions",
+    hint: "Use all four directions (Right, Down, Left, Up) on this calm route.",
+    grid: [
+      ["#", "#", "#", "#", "#"],
+      ["S", ".", "#", "G", "#"],
+      ["#", ".", "#", ".", "#"],
+      ["#", ".", ".", ".", "#"],
+      ["#", "#", "#", "#", "#"],
+    ],
+  },
+];
+
+const DIRECTIONS = {
+  UP: { dr: -1, dc: 0, symbol: "↑", label: "Up" },
+  DOWN: { dr: 1, dc: 0, symbol: "↓", label: "Down" },
+  LEFT: { dr: 0, dc: -1, symbol: "←", label: "Left" },
+  RIGHT: { dr: 0, dc: 1, symbol: "→", label: "Right" },
+};
+
+const state = {
+  levelIndex: 0,
+  robot: { r: 0, c: 0 },
+  start: { r: 0, c: 0 },
+  goal: { r: 0, c: 0 },
+  commands: [],
+  visited: new Set(),
+  stepIndex: 0,
+  isRunning: false,
+  pillStates: [],
+};
+
+const mazeGridEl = document.getElementById("maze-grid");
+const levelTitleEl = document.getElementById("level-title");
+const levelHintEl = document.getElementById("level-hint");
+const commandQueueEl = document.getElementById("command-queue");
+const commandCountEl = document.getElementById("command-count");
+const statusBoxEl = document.getElementById("status-box");
+const runBtn = document.getElementById("run-btn");
+const stepBtn = document.getElementById("step-btn");
+const resetBtn = document.getElementById("reset-btn");
+const undoBtn = document.getElementById("undo-btn");
+const clearBtn = document.getElementById("clear-btn");
+const levelBtns = document.querySelectorAll(".level-btn");
+const cmdBtns = document.querySelectorAll(".cmd-btn");
+
+function cellKey(r, c) {
+  return `${r},${c}`;
+}
+
+function loadLevel(index) {
+  state.levelIndex = index;
+  const level = LEVELS[index];
+
+  levelTitleEl.textContent = level.title;
+  levelHintEl.textContent = level.hint;
+
+  level.grid.forEach((row, r) => {
+    row.forEach((cell, c) => {
+      if (cell === "S") {
+        state.start = { r, c };
+      } else if (cell === "G") {
+        state.goal = { r, c };
+      }
+    });
+  });
+
+  state.commands = [];
+  state.pillStates = [];
+  resetRobotPosition();
+  updateLevelButtons();
+  renderQueue();
+  setStatus("Add commands to guide the robot from the blue tile to the gold star.", "idle");
+}
+
+function resetRobotPosition() {
+  state.robot = { ...state.start };
+  state.visited = new Set([cellKey(state.start.r, state.start.c)]);
+  state.stepIndex = 0;
+  state.pillStates = state.commands.map(() => "");
+  renderMaze();
+  renderQueue();
+}
+
+function updateLevelButtons() {
+  levelBtns.forEach((btn) => {
+    const isActive = Number(btn.dataset.level) === state.levelIndex;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function setStatus(message, type = "idle") {
+  statusBoxEl.textContent = message;
+  statusBoxEl.className = "status-box";
+  if (type === "success") statusBoxEl.classList.add("status-success");
+  if (type === "warn") statusBoxEl.classList.add("status-warn");
+}
+
+function setControlsDisabled(disabled) {
+  cmdBtns.forEach((b) => (b.disabled = disabled));
+  levelBtns.forEach((b) => (b.disabled = disabled));
+  runBtn.disabled = disabled;
+  stepBtn.disabled = disabled;
+  undoBtn.disabled = disabled;
+  clearBtn.disabled = disabled;
+  resetBtn.disabled = disabled;
+}
+
+function renderMaze(bumped = false) {
+  const level = LEVELS[state.levelIndex];
+  const rows = level.grid.length;
+  const cols = level.grid[0].length;
+
+  mazeGridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  mazeGridEl.innerHTML = "";
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const tile = level.grid[r][c];
+      const cellEl = document.createElement("div");
+      cellEl.className = "cell";
+      cellEl.setAttribute("role", "gridcell");
+
+      if (tile === "#") {
+        cellEl.classList.add("cell-wall");
+        cellEl.setAttribute("aria-label", "Wall");
+      } else {
+        cellEl.classList.add("cell-path");
+        if (tile === ".") {
+          cellEl.classList.add("has-dot");
+        }
+        if (tile === "S") {
+          cellEl.classList.add("cell-start");
+          cellEl.setAttribute("aria-label", "Start tile");
+        } else if (tile === "G") {
+          cellEl.classList.add("cell-goal");
+          cellEl.setAttribute("aria-label", "Goal star");
+          const star = document.createElement("span");
+          star.className = "star-icon";
+          star.textContent = "★";
+          cellEl.appendChild(star);
+        }
+
+        if (state.visited.has(cellKey(r, c)) && tile !== "G") {
+          cellEl.classList.add("visited");
+        }
+      }
+
+      if (state.robot.r === r && state.robot.c === c) {
+        const robot = document.createElement("div");
+        robot.className = bumped ? "robot bump" : "robot";
+        robot.textContent = "R";
+        robot.setAttribute("aria-label", "Robot");
+        cellEl.appendChild(robot);
+      }
+
+      mazeGridEl.appendChild(cellEl);
+    }
+  }
+}
+
+function renderQueue() {
+  const count = state.commands.length;
+  commandCountEl.textContent = `${count} ${count === 1 ? "command" : "commands"}`;
+  commandQueueEl.innerHTML = "";
+
+  if (count === 0) {
+    const empty = document.createElement("li");
+    empty.className = "empty-msg";
+    empty.textContent = "Click the arrows above (or press arrow keys) to add commands.";
+    commandQueueEl.appendChild(empty);
+    return;
+  }
+
+  state.commands.forEach((dir, idx) => {
+    const info = DIRECTIONS[dir];
+    const li = document.createElement("li");
+    li.className = "cmd-pill";
+    if (state.pillStates[idx]) {
+      li.classList.add(state.pillStates[idx]);
+    }
+    li.textContent = `${idx + 1}. ${info.symbol} ${info.label}`;
+    commandQueueEl.appendChild(li);
+  });
+}
+
+function addCommand(dir) {
+  if (state.isRunning) return;
+  if (!DIRECTIONS[dir]) return;
+  state.commands.push(dir);
+  state.pillStates.push("");
+  renderQueue();
+  setStatus(`Added ${DIRECTIONS[dir].label}. Keep going or press Run Commands.`, "idle");
+}
+
+function undoCommand() {
+  if (state.isRunning || state.commands.length === 0) return;
+  const removed = state.commands.pop();
+  state.pillStates.pop();
+  resetRobotPosition();
+  setStatus(`Removed ${DIRECTIONS[removed].label}.`, "idle");
+}
+
+function clearCommands() {
+  if (state.isRunning) return;
+  state.commands = [];
+  state.pillStates = [];
+  resetRobotPosition();
+  setStatus("Cleared all commands. Start a fresh route whenever you're ready.", "idle");
+}
+
+function executeNextStep() {
+  if (state.commands.length === 0) {
+    setStatus("Add at least one directional command first.", "warn");
+    return { done: true, success: false };
+  }
+
+  if (state.stepIndex >= state.commands.length) {
+    setStatus("End of command list. Reset Robot or add more commands.", "warn");
+    return { done: true, success: false };
+  }
+
+  const idx = state.stepIndex;
+  const dir = state.commands[idx];
+  const info = DIRECTIONS[dir];
+  const level = LEVELS[state.levelIndex];
+  const nr = state.robot.r + info.dr;
+  const nc = state.robot.c + info.dc;
+
+  state.pillStates = state.pillStates.map((s, i) => (i === idx ? "active" : s));
+  renderQueue();
+
+  const outOfBounds = nr < 0 || nc < 0 || nr >= level.grid.length || nc >= level.grid[0].length;
+  const hitWall = outOfBounds || level.grid[nr][nc] === "#";
+
+  if (hitWall) {
+    state.pillStates[idx] = "error";
+    renderMaze(true);
+    renderQueue();
+    setStatus(
+      `Step ${idx + 1} (${info.label}) bumped into a wall. Undo or adjust your list and try again!`,
+      "warn"
+    );
+    return { done: true, success: false };
+  }
+
+  state.robot = { r: nr, c: nc };
+  state.visited.add(cellKey(nr, nc));
+  state.pillStates[idx] = "done";
+  state.stepIndex += 1;
+
+  renderMaze();
+  renderQueue();
+
+  if (nr === state.goal.r && nc === state.goal.c) {
+    setStatus(`Great job! You reached the star in ${state.stepIndex} steps.`, "success");
+    return { done: true, success: true };
+  }
+
+  setStatus(`Moved ${info.label}.`, "idle");
+  return { done: false, success: false };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function runAllCommands() {
+  if (state.isRunning) return;
+  if (state.commands.length === 0) {
+    setStatus("Add at least one directional command first.", "warn");
+    return;
+  }
+
+  state.isRunning = true;
+  setControlsDisabled(true);
+  resetRobotPosition();
+  setStatus("Running your commands...", "idle");
+
+  let result = { done: false, success: false };
+  for (let i = 0; i < state.commands.length; i++) {
+    await sleep(360);
+    result = executeNextStep();
+    if (result.done) break;
+  }
+
+  if (!result.done && !result.success) {
+    setStatus("You stopped before the star. Add a few more commands and try again!", "warn");
+  }
+
+  state.isRunning = false;
+  setControlsDisabled(false);
+}
+
+levelBtns.forEach((btn) => {
+  btn.addEventListener("click", () => loadLevel(Number(btn.dataset.level)));
+});
+
+cmdBtns.forEach((btn) => {
+  btn.addEventListener("click", () => addCommand(btn.dataset.dir));
+});
+
+undoBtn.addEventListener("click", undoCommand);
+clearBtn.addEventListener("click", clearCommands);
+resetBtn.addEventListener("click", () => {
+  if (state.isRunning) return;
+  resetRobotPosition();
+  setStatus("Robot moved back to the start tile.", "idle");
+});
+stepBtn.addEventListener("click", () => {
+  if (state.isRunning) return;
+  executeNextStep();
+});
+runBtn.addEventListener("click", runAllCommands);
+
+document.addEventListener("keydown", (event) => {
+  if (state.isRunning) return;
+  const keyMap = {
+    ArrowUp: "UP",
+    ArrowDown: "DOWN",
+    ArrowLeft: "LEFT",
+    ArrowRight: "RIGHT",
+  };
+
+  if (keyMap[event.key]) {
+    event.preventDefault();
+    addCommand(keyMap[event.key]);
+  } else if (event.key === "Backspace") {
+    undoCommand();
+  } else if (event.key === "Enter" && event.target.tagName !== "BUTTON") {
+    runAllCommands();
+  }
+});
+
+loadLevel(0);
