@@ -217,6 +217,34 @@ const LEVELS = [
       ["#", "#", "G", "#", "#", "#"],
     ],
   },
+  {
+    title: "Maze 13: Final Challenge",
+    hint: "Press S1 & S2, save at the checkpoint (CHK), pass moving gates (A & B), then unlock L to reach the star!",
+    timeLimit: 120,
+    budget: 19,
+    requiredSwitches: ["X", "Y"],
+    gates: {
+      A: { initialOpen: false },
+      B: { initialOpen: false },
+    },
+    solution: [
+      "LEFT", "LEFT",
+      "RIGHT", "RIGHT", "RIGHT", "RIGHT",
+      "LEFT", "LEFT",
+      "DOWN", "DOWN",
+      "RIGHT", "RIGHT", "RIGHT",
+      "DOWN", "DOWN", "DOWN", "DOWN",
+    ],
+    grid: [
+      ["X", ".", "S", ".", "Y", "#", "#"],
+      ["#", "#", ".", "#", "#", "#", "#"],
+      ["#", "#", "P", ".", "A", ".", "#"],
+      ["#", "#", "#", "#", "#", "B", "#"],
+      ["#", "#", "#", "#", "#", ".", "#"],
+      ["#", "#", "#", "#", "#", "L", "#"],
+      ["#", "#", "#", "#", "#", "G", "#"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
