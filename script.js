@@ -2,6 +2,7 @@ const LEVELS = [
   {
     title: "Maze 1: Turn Around the Wall",
     hint: "A wall blocks your path straight ahead—change direction to go around it.",
+    timeLimit: 60,
     solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "LEFT", "DOWN", "DOWN"],
     grid: [
       ["S", ".", ".", "#", "#"],
@@ -14,6 +15,7 @@ const LEVELS = [
   {
     title: "Maze 2: Zig-Zag Walls",
     hint: "Walls block each straight line. Change direction at every corner.",
+    timeLimit: 75,
     solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "LEFT", "DOWN", "DOWN"],
     grid: [
       ["S", ".", ".", "#", "#"],
@@ -26,6 +28,7 @@ const LEVELS = [
   {
     title: "Maze 3: Change All Directions",
     hint: "Use Right, Down, Left, and Up to navigate around the blocking walls.",
+    timeLimit: 90,
     solution: ["RIGHT", "DOWN", "DOWN", "RIGHT", "RIGHT", "UP", "UP"],
     grid: [
       ["#", "#", "#", "#", "#"],
@@ -38,6 +41,7 @@ const LEVELS = [
   {
     title: "Maze 4: Longer Route",
     hint: "A longer 6×6 route with several turns. Try to reach the star in the fewest commands!",
+    timeLimit: 120,
     solution: [
       "RIGHT", "RIGHT", "DOWN", "DOWN",
       "LEFT", "LEFT", "DOWN", "DOWN",
@@ -56,6 +60,7 @@ const LEVELS = [
   {
     title: "Maze 5: One Moving Gate",
     hint: "The gate switches between OPEN and CLOSED every step. Step through when it is OPEN!",
+    timeLimit: 120,
     gate: { r: 2, c: 2 },
     solution: ["RIGHT", "RIGHT", "DOWN", "DOWN", "DOWN", "RIGHT", "RIGHT"],
     grid: [
@@ -88,6 +93,9 @@ const state = {
   collisions: 0,
   hitWallKey: null,
   gateOpen: true,
+  timeLeft: 60,
+  timerId: null,
+  timeExpired: false,
 };
 
 const mazeGridEl = document.getElementById("maze-grid");
@@ -95,6 +103,7 @@ const levelTitleEl = document.getElementById("level-title");
 const levelHintEl = document.getElementById("level-hint");
 const collisionCountEl = document.getElementById("collision-count");
 const gateStatusEl = document.getElementById("gate-status");
+const timerDisplayEl = document.getElementById("timer-display");
 const sequenceHintEl = document.getElementById("sequence-hint");
 const useHintBtn = document.getElementById("use-hint-btn");
 const commandQueueEl = document.getElementById("command-queue");
@@ -145,11 +154,47 @@ function resetRobotPosition() {
   state.collisions = 0;
   state.hitWallKey = null;
   state.gateOpen = !LEVELS[state.levelIndex].gate;
+  state.timeExpired = false;
   state.pillStates = state.commands.map(() => "");
+  startTimer();
   updateCollisionBadge();
   updateGateBadge();
   renderMaze();
   renderQueue();
+}
+
+function stopTimer() {
+  if (state.timerId !== null) {
+    clearInterval(state.timerId);
+    state.timerId = null;
+  }
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function updateTimerDisplay() {
+  timerDisplayEl.textContent = `Time: ${formatTime(state.timeLeft)}`;
+  timerDisplayEl.classList.toggle("low", state.timeLeft <= 15);
+}
+
+function startTimer() {
+  stopTimer();
+  state.timeLeft = LEVELS[state.levelIndex].timeLimit;
+  updateTimerDisplay();
+  state.timerId = setInterval(() => {
+    if (state.timeLeft <= 0) {
+      stopTimer();
+      state.timeExpired = true;
+      setStatus("Time's up! No worries—press Reset Robot to try again with a fresh timer.", "warn");
+      return;
+    }
+    state.timeLeft -= 1;
+    updateTimerDisplay();
+  }, 1000);
 }
 
 function updateGateBadge() {
@@ -366,6 +411,7 @@ function executeNextStep() {
   renderQueue();
 
   if (nr === state.goal.r && nc === state.goal.c) {
+    stopTimer();
     const target = level.solution.length;
     if (state.stepIndex <= target) {
       setStatus(

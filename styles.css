@@ -149,6 +149,17 @@ body {
   background: #ffedd5;
 }
 
+.badge-timer {
+  color: #1e40af;
+  background: #dbeafe;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-timer.low {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
 .hint {
   margin: 0 0 16px;
   color: var(--muted);
