@@ -160,6 +160,12 @@ body {
   background: #fee2e2;
 }
 
+.badge-score {
+  color: #5b21b6;
+  background: #ede9fe;
+  font-variant-numeric: tabular-nums;
+}
+
 .hint {
   margin: 0 0 16px;
   color: var(--muted);

@@ -245,6 +245,38 @@ const LEVELS = [
       ["#", "#", "#", "#", "#", "G", "#"],
     ],
   },
+  {
+    title: "Maze 14: Master Maze",
+    hint: "Faster gates (2s shift)! Hit S1 & S2, save at CHK, navigate the turns, and score high!",
+    timeLimit: 110,
+    gateInterval: 2,
+    budget: 21,
+    requiredSwitches: ["X", "Y"],
+    gates: {
+      A: { initialOpen: false },
+      B: { initialOpen: false },
+    },
+    solution: [
+      "LEFT", "LEFT",
+      "RIGHT", "RIGHT", "RIGHT", "RIGHT",
+      "LEFT", "LEFT",
+      "DOWN", "DOWN",
+      "RIGHT", "RIGHT", "RIGHT",
+      "DOWN", "DOWN",
+      "LEFT", "LEFT",
+      "DOWN", "DOWN",
+      "RIGHT", "RIGHT",
+    ],
+    grid: [
+      ["X", ".", "S", ".", "Y", "#", "#"],
+      ["#", "#", ".", "#", "#", "#", "#"],
+      ["#", "#", "P", ".", "A", ".", "#"],
+      ["#", "#", "#", "#", "#", "B", "#"],
+      ["#", "#", "#", ".", ".", ".", "#"],
+      ["#", "#", "#", ".", "#", "#", "#"],
+      ["#", "#", "#", "L", ".", "G", "#"],
+    ],
+  },
 ];
 
 const DIRECTIONS = {
@@ -276,6 +308,7 @@ const state = {
   timeLeft: 60,
   timerId: null,
   timeExpired: false,
+  score: 0,
 };
 
 const mazeGridEl = document.getElementById("maze-grid");
@@ -284,6 +317,7 @@ const levelHintEl = document.getElementById("level-hint");
 const collisionCountEl = document.getElementById("collision-count");
 const gateStatusEl = document.getElementById("gate-status");
 const timerDisplayEl = document.getElementById("timer-display");
+const scoreDisplayEl = document.getElementById("score-display");
 const sequenceHintEl = document.getElementById("sequence-hint");
 const useHintBtn = document.getElementById("use-hint-btn");
 const commandQueueEl = document.getElementById("command-queue");
@@ -348,7 +382,7 @@ function resetRobotPosition() {
   }
   state.timeExpired = false;
   state.gateWarning = false;
-  state.gateCountdown = 3;
+  state.gateCountdown = LEVELS[state.levelIndex].gateInterval ?? 3;
   state.pillStates = state.commands.map(() => "");
   startTimer();
   updateCollisionBadge();
@@ -398,7 +432,7 @@ function startTimer() {
         renderMaze();
       } else if (state.gateCountdown <= 0) {
         state.gateWarning = false;
-        state.gateCountdown = 3;
+        state.gateCountdown = level.gateInterval ?? 3;
         toggleLevelGates(level);
         updateGateBadge();
         renderMaze();
@@ -729,14 +763,19 @@ function executeNextStep() {
   if (nr === state.goal.r && nc === state.goal.c) {
     stopTimer();
     const target = level.solution.length;
+    const budget = getCommandBudget(level);
+    const timeBonus = state.timeLeft * 5;
+    const efficiencyBonus = Math.max(0, (budget - state.stepIndex) * 25);
+    state.score = 100 + timeBonus + efficiencyBonus;
+    scoreDisplayEl.textContent = `Score: ${state.score}`;
     if (state.stepIndex <= target) {
       setStatus(
-        `Efficient route! You reached the star in ${state.stepIndex} commands (target: ${target}).`,
+        `Efficient route! Reached the star in ${state.stepIndex} commands (target: ${target}). Score: ${state.score}!`,
         "success"
       );
     } else {
       setStatus(
-        `Goal reached in ${state.stepIndex} commands! Can you find a shorter route in ${target} commands?`,
+        `Goal reached in ${state.stepIndex} commands! Score: ${state.score}. Try ${target} commands for an even higher score!`,
         "success"
       );
     }
