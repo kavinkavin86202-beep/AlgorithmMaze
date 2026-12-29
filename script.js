@@ -1,29 +1,29 @@
 const LEVELS = [
   {
-    title: "Maze 1: Straight & Right",
-    hint: "Follow the dotted path: go Right, then Down to reach the star.",
+    title: "Maze 1: Turn Around the Wall",
+    hint: "A wall blocks your path straight ahead—change direction to go around it.",
     grid: [
       ["S", ".", ".", "#", "#"],
       ["#", "#", ".", "#", "#"],
-      ["#", "#", ".", "#", "#"],
-      ["#", "#", ".", "#", "#"],
-      ["#", "#", "G", "#", "#"],
-    ],
-  },
-  {
-    title: "Maze 2: Easy Turns",
-    hint: "A clear winding route using Right, Down, and Left.",
-    grid: [
-      ["S", ".", ".", ".", "#"],
-      ["#", "#", "#", ".", "#"],
-      ["#", ".", ".", ".", "#"],
+      ["#", ".", ".", "#", "#"],
       ["#", ".", "#", "#", "#"],
       ["#", "G", "#", "#", "#"],
     ],
   },
   {
-    title: "Maze 3: Full Directions",
-    hint: "Use all four directions (Right, Down, Left, Up) on this calm route.",
+    title: "Maze 2: Zig-Zag Walls",
+    hint: "Walls block each straight line. Change direction at every corner.",
+    grid: [
+      ["S", ".", ".", "#", "#"],
+      ["#", "#", ".", ".", "#"],
+      ["#", ".", ".", "#", "#"],
+      ["#", ".", "#", "#", "#"],
+      ["#", "G", ".", ".", "#"],
+    ],
+  },
+  {
+    title: "Maze 3: Change All Directions",
+    hint: "Use Right, Down, Left, and Up to navigate around the blocking walls.",
     grid: [
       ["#", "#", "#", "#", "#"],
       ["S", ".", "#", "G", "#"],
@@ -51,11 +51,14 @@ const state = {
   stepIndex: 0,
   isRunning: false,
   pillStates: [],
+  collisions: 0,
+  hitWallKey: null,
 };
 
 const mazeGridEl = document.getElementById("maze-grid");
 const levelTitleEl = document.getElementById("level-title");
 const levelHintEl = document.getElementById("level-hint");
+const collisionCountEl = document.getElementById("collision-count");
 const commandQueueEl = document.getElementById("command-queue");
 const commandCountEl = document.getElementById("command-count");
 const statusBoxEl = document.getElementById("status-box");
@@ -100,9 +103,16 @@ function resetRobotPosition() {
   state.robot = { ...state.start };
   state.visited = new Set([cellKey(state.start.r, state.start.c)]);
   state.stepIndex = 0;
+  state.collisions = 0;
+  state.hitWallKey = null;
   state.pillStates = state.commands.map(() => "");
+  updateCollisionBadge();
   renderMaze();
   renderQueue();
+}
+
+function updateCollisionBadge() {
+  collisionCountEl.textContent = `Wall bumps: ${state.collisions}`;
 }
 
 function updateLevelButtons() {
@@ -147,6 +157,9 @@ function renderMaze(bumped = false) {
 
       if (tile === "#") {
         cellEl.classList.add("cell-wall");
+        if (state.hitWallKey === cellKey(r, c)) {
+          cellEl.classList.add("hit");
+        }
         cellEl.setAttribute("aria-label", "Wall");
       } else {
         cellEl.classList.add("cell-path");
@@ -258,16 +271,20 @@ function executeNextStep() {
   const hitWall = outOfBounds || level.grid[nr][nc] === "#";
 
   if (hitWall) {
+    state.collisions += 1;
+    state.hitWallKey = outOfBounds ? null : cellKey(nr, nc);
     state.pillStates[idx] = "error";
+    updateCollisionBadge();
     renderMaze(true);
     renderQueue();
     setStatus(
-      `Step ${idx + 1} (${info.label}) bumped into a wall. Undo or adjust your list and try again!`,
+      `Wall collision on step ${idx + 1} (${info.label})! The robot stayed on its safe tile. Try changing direction.`,
       "warn"
     );
     return { done: true, success: false };
   }
 
+  state.hitWallKey = null;
   state.robot = { r: nr, c: nc };
   state.visited.add(cellKey(nr, nc));
   state.pillStates[idx] = "done";
